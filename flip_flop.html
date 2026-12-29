@@ -57,16 +57,19 @@
         .option-btn:hover {
             background-color: #eef2f5;
         }
+        /* Updated Dark Green */
         .option-btn.correct {
-            background-color: #d4edda !important;
-            color: #155724 !important;
-            border-color: #c3e6cb !important;
+            background-color: #28a745 !important;
+            color: #ffffff !important;
+            border-color: #1e7e34 !important;
             font-weight: bold;
         }
+        /* Updated Dark Red */
         .option-btn.wrong {
-            background-color: #f8d7da !important;
-            color: #721c24 !important;
-            border-color: #f5c6cb !important;
+            background-color: #dc3545 !important;
+            color: #ffffff !important;
+            border-color: #bd2130 !important;
+            font-weight: bold;
         }
         .explanation {
             display: none;
@@ -419,6 +422,8 @@ function renderQuiz() {
             btn.className = 'option-btn';
             btn.href = 'javascript:void(0);';
             btn.innerText = optObj.text;
+            // Store original index in data attribute to highlight the correct option on wrong answer
+            btn.dataset.origIndex = optObj.originalIndex;
 
             btn.onclick = function(e) {
                 checkAnswer(card, e.target, optObj.originalIndex, item.correct);
@@ -453,6 +458,12 @@ function checkAnswer(card, clickedBtn, selectedIdx, correctIdx) {
         clickedBtn.classList.add('correct');
     } else {
         clickedBtn.classList.add('wrong');
+        // Automatically highlight the correct option in dark green
+        buttons.forEach(btn => {
+            if (parseInt(btn.dataset.origIndex) === correctIdx) {
+                btn.classList.add('correct');
+            }
+        });
     }
 
     expDiv.style.display = 'block';
