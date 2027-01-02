@@ -57,16 +57,19 @@
         .option-btn:hover {
             background-color: #eef2f5;
         }
+        /* Darker Green for Correct Answer */
         .option-btn.correct {
-            background-color: #d4edda !important;
-            color: #155724 !important;
-            border-color: #c3e6cb !important;
+            background-color: #1e7e34 !important;
+            color: #ffffff !important;
+            border-color: #155724 !important;
             font-weight: bold;
         }
+        /* Darker Red for Wrong Answer */
         .option-btn.wrong {
-            background-color: #f8d7da !important;
-            color: #721c24 !important;
-            border-color: #f5c6cb !important;
+            background-color: #bd2130 !important;
+            color: #ffffff !important;
+            border-color: #721c24 !important;
+            font-weight: bold;
         }
         .explanation {
             display: none;
@@ -496,9 +499,11 @@ function renderQuiz() {
             btn.className = 'option-btn';
             btn.href = 'javascript:void(0);';
             btn.innerText = optObj.text;
+            // Store original index on the button element
+            btn.dataset.originalIndex = optObj.originalIndex;
 
             btn.onclick = function() {
-                checkAnswer(card, optObj.originalIndex, item.correct);
+                checkAnswer(card, btn, optObj.originalIndex, item.correct);
             };
 
             li.appendChild(btn);
@@ -516,24 +521,25 @@ function renderQuiz() {
     });
 }
 
-function checkAnswer(card, selectedIdx, correctIdx) {
+function checkAnswer(card, clickedBtn, selectedIdx, correctIdx) {
     const buttons = card.querySelectorAll('.option-btn');
     const expDiv = card.querySelector('.explanation');
 
     buttons.forEach(btn => {
         btn.onclick = null; // Disable further clicking on this question
         btn.style.cursor = 'default';
-    });
-
-    // Locate clicked option and show correctness
-    const optionsList = card.querySelectorAll('.options-list li');
-    
-    buttons.forEach(btn => {
         btn.classList.remove('correct', 'wrong');
+
+        // Highlight the correct option in green regardless of what was clicked
+        if (parseInt(btn.dataset.originalIndex) === correctIdx) {
+            btn.classList.add('correct');
+        }
     });
 
-    // Re-verify clicked element
-    event.target.classList.add(selectedIdx === correctIdx ? 'correct' : 'wrong');
+    // If the user clicked a wrong option, highlight it in red
+    if (selectedIdx !== correctIdx) {
+        clickedBtn.classList.add('wrong');
+    }
 
     expDiv.style.display = 'block';
 }
